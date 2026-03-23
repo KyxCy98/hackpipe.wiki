@@ -28,7 +28,7 @@ Shortcut dengan pipeline sering digunakan untuk:
 
 ## Contoh Penggunaan
 
-### [] Reconnaissance: Subdomain Enumeration
+### [TANDA] Reconnaissance: Subdomain Enumeration
 
 Subdomain enumeration merupakan bagian dari tahap awal reconnaissance.  
 Pada tahap ini, tester mengumpulkan subdomain yang nantinya akan digunakan untuk proses lanjutan.
