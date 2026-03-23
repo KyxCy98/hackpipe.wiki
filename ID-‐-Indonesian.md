@@ -80,5 +80,89 @@ Setelah subdomain ditemukan, `httpx` membantu memastikan mana saja host yang ben
 
 ### Reconnaissance: Directory website enumerate
 
-Apa itu directory enumeration? directory enumeration adalah teknik untuk melihat directory pada sebuah website. umumnya menggunakan waybackurl, katana dan gau. kita akan menggunakan semua tekniknya
+Apa itu directory enumeration? directory enumeration adalah teknik untuk melihat directory pada sebuah website. umumnya menggunakan waybackurls, katana dan gau. kita akan menggunakan semua tekniknya
 
+---
+[waybackurls](https://github.com/tomnomnom/waybackurls) Apa sih? alat baris perintah yang digunakan untuk mengambil URL dari Wayback Machine.
+
+Tehnik yang sering digunakan pada waybackurls
+```bash
+cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" >> wayback_raw.txt; sleep 0.3'
+```
+
+apa yang terjadi? yang terjadi adalah kita akan melakukan proses scanning dengan [xargs](https://github.com/gruntwork-io/git-xargs) yang akan mengatur jalannya wayback agar tidak terkena [rate limit](https://docs.gitlab.com/security/rate_limits/)
+
+teknik kedua adalah menggabungkan [waybackurls](https://github.com/tomnomnom/waybackurls) dengan [gf](https://github.com/tomnomnom/gf):
+```bash
+cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf xss >> filteredxss.txt; sleep 0.3'
+```
+```bash
+cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf sqli >> filteredsql.txt; sleep 0.3'
+```
+```bash
+cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf lfi >> filteredlfi.txt; sleep 0.3'
+```
+
+---
+[gau](https://github.com/lc/gau) Apa sih? sebuah alat untuk mendapatkan seluruh urls. gau memiliki adik kembarnya tapi gau lebih proper, adik gau ialah [getallurls](https://www-kali-org.translate.goog/tools/getallurls/) mirip seperti gau tetapi beda.
+
+Tehnik penggunaan gau ada beragam kamu bisa membuat pipeline sendiri tetapi disini saya akan mengshare sedikit teknik.
+
+```bash
+cat domains.txt | gau --subs --threads 10 | sort -u > all.txt
+```
+teknik ini seperti [waybackurls](https://github.com/tomnomnom/waybackurls) ini akan mendapatkan seluruh urls. adapun teknik lain dari gau dan serupa
+
+1. Clean
+
+Teknik ini lebih clean karena memfilter hampir seluruh junk file atau blacklist pada beberapa file
+```bash
+gau --blacklist png,jpg,jpeg,gif,svg,css,js,woff,woff2,ttf,eot,ico target.com > clean.txt
+```
+
+2. full pipe
+
+Teknik ini menggabungkan blacklist dengan httpx
+```bash
+cat domains.txt | gau --subs --blacklist png,jpg,jpeg,gif,svg,css,js | sort -u | httpx -silent -o live.txt
+```
+
+3. mencari parameter unik
+
+Teknik ini menggabungkan [gau](https://github.com/lc/gau) dan [uro](https://github.com/s0md3v/uro). mengapa? penggunaan uro disini sangat bermanfaat untuk filter daripada grep dan mampu memfilter parameter untuk [IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html), [XSS](https://owasp.org/www-community/attacks/xss/), [SQLI](https://owasp.org/www-community/attacks/SQL_Injection) dan lain sebagainya
+```bash
+gau target.com | uro | grep "=" | sort -u > clean.txt
+```
+
+untuk triknya sampai situ saja. kalian bisa mengeksplorasi sendiri atau menunggu update dari admin
+
+---
+
+[katana](https://github.com/projectdiscovery/katana) Apa sih? katana itu mirip dengan diatas sama sama untuk mendapatkan seluruh url nya.
+
+Jadi singkat saja bahwa katana ini hampir dapat melakukan tugas lebih baik daripada diatas. salah satu contoh fungsi katana dapat menggabungkan antara [GAU]() dan [WAYBACKURLS](). Tehniknya seperti ini:
+
+```bash
+cat gau.txt wayback.txt | sort -u | katana -list - -jc -silent > combined.txt
+```
+
+dan ini sering digunakan untuk hasil yang lebih baik. untuk teknik yang saya share kali ini mirip dengan teknik diatas.
+
+1. Mencari JS(JavaScript) dan Ekstrak file hidden
+
+berfungsi sebagai pencari hidden file
+
+```bash
+katana -u target.com -jc -kf js -silent | grep "\.js" | httpx -silent | xargs -I {} curl -s "{}" | grep -Ei "api_key|token|endpoint|url"
+```
+
+atau bisa digabungkan dengan GF
+
+```bash
+katana -u target.com -jc -silent | gf xss > xsskatana.txt
+```
+```bash
+katana -u target.com -jc -silent | gf sqli > sqlikatana.txt
+```
+
+---
