@@ -67,3 +67,11 @@ Cara ini lebih praktis karena hasil tetap terlihat secara langsung dan juga terd
 Digunakan untuk melakukan **HTTP probing** dan validasi host.
 
 Setelah subdomain ditemukan, `httpx` membantu memastikan mana saja host yang benar-benar aktif dan dapat diakses.
+
+### `tools download`
+
+[subfinder by ProjectDiscovery](url)
+
+[httpx by ProjectDiscovery](url)
+
+[tee documentation](url)
