@@ -70,8 +70,15 @@ Setelah subdomain ditemukan, `httpx` membantu memastikan mana saja host yang ben
 
 ### `tools download`
 
-[subfinder by ProjectDiscovery](url)
+[subfinder by ProjectDiscovery](https://github.com/projectdiscovery/subfinder)
 
-[httpx by ProjectDiscovery](url)
+[httpx by ProjectDiscovery](https://github.com/projectdiscovery/httpx)
 
-[tee documentation](url)
+[tee documentation](https://www.kernel.org/doc/html/v6.6/staging/tee.html)
+
+---
+
+### Reconnaissance: Directory website enumerate
+
+Apa itu directory enumeration? directory enumeration adalah teknik untuk melihat directory pada sebuah website. umumnya menggunakan waybackurl, katana dan gau. kita akan menggunakan semua tekniknya
+
