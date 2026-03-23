@@ -1,1 +1,0 @@
-Terimakasih telah membaca. ditulis dengan hati nurani.
