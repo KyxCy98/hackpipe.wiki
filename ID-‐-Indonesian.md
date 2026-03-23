@@ -1,10 +1,12 @@
+---
+
 # Shortcut Menggunakan Pipeline dalam Pentest
 
 ## Definisi
 
-Dalam konteks **penetration testing**, **pipeline** adalah teknik untuk mengalirkan output dari satu perintah ke input perintah berikutnya menggunakan karakter `|`.
+Dalam konteks **penetration testing**, **pipeline** adalah teknik untuk mengalirkan keluaran dari satu perintah ke masukan perintah berikutnya menggunakan karakter `|`.
 
-Istilah **shortcut** merujuk pada penggunaan **one-liner**, yaitu rangkaian perintah singkat yang menggabungkan beberapa tools sekaligus untuk mempercepat alur kerja tanpa perlu menyimpan file sementara secara manual.
+Istilah **shortcut** merujuk pada penggunaan **one-liner**, yaitu rangkaian perintah singkat yang menggabungkan beberapa alat sekaligus untuk mempercepat alur kerja tanpa perlu menyimpan berkas sementara secara manual.
 
 ---
 
@@ -12,33 +14,33 @@ Istilah **shortcut** merujuk pada penggunaan **one-liner**, yaitu rangkaian peri
 
 Shortcut dengan pipeline sering digunakan untuk:
 
-- **Efisiensi waktu**  
+* **Efisiensi waktu**
   Memproses data dalam jumlah besar, seperti domain atau IP, secara cepat.
 
-- **Otomatisasi alur kerja**  
+* **Otomatisasi alur kerja**
   Menggabungkan tahap reconnaissance, validasi, dan filtrasi hasil dalam satu perintah.
 
-- **Kebersihan sistem**  
-  Mengurangi file sementara karena proses berjalan langsung di memory dan output dapat disimpan seperlunya.
+* **Kebersihan sistem**
+  Mengurangi berkas sementara karena proses berjalan langsung di memori dan keluaran dapat disimpan seperlunya.
 
-- **Fleksibilitas**  
-  Memudahkan penyesuaian output dari tools pihak ketiga agar sesuai dengan kebutuhan analisis.
+* **Fleksibilitas**
+  Memudahkan penyesuaian keluaran dari alat pihak ketiga agar sesuai dengan kebutuhan analisis.
 
 ---
 
 ## Contoh Penggunaan
 
-### [TANDA] Reconnaissance: Subdomain Enumeration
+### [TANDA] Reconnaissance: Enumerasi Subdomain
 
-Subdomain enumeration merupakan bagian dari tahap awal reconnaissance.  
-Pada tahap ini, tester mengumpulkan subdomain yang nantinya akan digunakan untuk proses lanjutan.
+Subdomain enumeration merupakan bagian dari tahap awal reconnaissance.
+Pada tahap ini, penguji mengumpulkan subdomain yang nantinya akan digunakan untuk proses lanjutan.
 
-Tools yang umum digunakan antara lain **subfinder**.  
+Alat yang umum digunakan antara lain **subfinder**.
 Contoh shortcut pipeline:
 
 ```bash
 export t="targetdomain"; subfinder -d "$t" -silent | tee "${t}-sub.txt" | httpx -silent | tee "${t}_live.txt"
-````
+```
 
 ---
 
@@ -46,19 +48,19 @@ export t="targetdomain"; subfinder -d "$t" -silent | tee "${t}-sub.txt" | httpx 
 
 ### `export t="target.com"`
 
-Membuat variabel environment untuk menyimpan target.
+Membuat variabel lingkungan untuk menyimpan target.
 
-Tujuannya adalah agar target tidak perlu diketik berulang kali di setiap perintah, sehingga lebih efisien, mengurangi typo, dan membuat command lebih dinamis.
+Tujuannya adalah agar target tidak perlu diketik berulang kali di setiap perintah, sehingga lebih efisien, mengurangi salah ketik, dan membuat command lebih dinamis.
 
 ### `subfinder`
 
 Digunakan untuk mencari subdomain dari target.
 
-Opsi `-silent` digunakan agar output lebih bersih dan hanya menampilkan hasil yang relevan.
+Opsi `-silent` digunakan agar keluaran lebih bersih dan hanya menampilkan hasil yang relevan.
 
 ### `tee`
 
-Digunakan untuk menampilkan output di terminal sekaligus menyimpannya ke file.
+Digunakan untuk menampilkan keluaran di terminal sekaligus menyimpannya ke berkas.
 
 Cara ini lebih praktis karena hasil tetap terlihat secara langsung dan juga terdokumentasi.
 
@@ -68,99 +70,116 @@ Digunakan untuk melakukan **HTTP probing** dan validasi host.
 
 Setelah subdomain ditemukan, `httpx` membantu memastikan mana saja host yang benar-benar aktif dan dapat diakses.
 
-### `tools download`
+### Unduh Alat
 
-[subfinder by ProjectDiscovery](https://github.com/projectdiscovery/subfinder)
+[[subfinder by ProjectDiscovery](https://github.com/projectdiscovery/subfinder)](https://github.com/projectdiscovery/subfinder)
 
-[httpx by ProjectDiscovery](https://github.com/projectdiscovery/httpx)
+[[httpx by ProjectDiscovery](https://github.com/projectdiscovery/httpx)](https://github.com/projectdiscovery/httpx)
 
-[tee documentation](https://www.kernel.org/doc/html/v6.6/staging/tee.html)
+[[tee documentation](https://www.kernel.org/doc/html/v6.6/staging/tee.html)](https://www.kernel.org/doc/html/v6.6/staging/tee.html)
+
+---
+
+# Reconnaissance: Enumerasi Direktori Website
+
+Apa itu directory enumeration? Directory enumeration adalah teknik untuk melihat direktori pada sebuah website. Umumnya menggunakan waybackurls, katana, dan gau. Kita akan menggunakan semua tekniknya.
 
 ---
 
-### Reconnaissance: Directory website enumerate
+## [waybackurls](https://github.com/tomnomnom/waybackurls)
 
-Apa itu directory enumeration? directory enumeration adalah teknik untuk melihat directory pada sebuah website. umumnya menggunakan waybackurls, katana dan gau. kita akan menggunakan semua tekniknya
+[waybackurls](https://github.com/tomnomnom/waybackurls) Apa itu? Alat baris perintah yang digunakan untuk mengambil URL dari Wayback Machine.
 
----
-[waybackurls](https://github.com/tomnomnom/waybackurls) Apa sih? alat baris perintah yang digunakan untuk mengambil URL dari Wayback Machine.
+### Teknik yang sering digunakan pada waybackurls
 
-Tehnik yang sering digunakan pada waybackurls
 ```bash
 cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" >> wayback_raw.txt; sleep 0.3'
 ```
 
-apa yang terjadi? yang terjadi adalah kita akan melakukan proses scanning dengan [xargs](https://github.com/gruntwork-io/git-xargs) yang akan mengatur jalannya wayback agar tidak terkena [rate limit](https://docs.gitlab.com/security/rate_limits/)
+Apa yang terjadi? Yang terjadi adalah kita akan melakukan proses pemindaian dengan [[xargs](https://github.com/gruntwork-io/git-xargs)](https://github.com/gruntwork-io/git-xargs) yang akan mengatur jalannya wayback agar tidak terkena [[rate limit](https://docs.gitlab.com/security/rate_limits/)](https://docs.gitlab.com/security/rate_limits/)
 
-teknik kedua adalah menggabungkan [waybackurls](https://github.com/tomnomnom/waybackurls) dengan [gf](https://github.com/tomnomnom/gf):
+### Teknik kedua: menggabungkan waybackurls dengan gf
+
 ```bash
 cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf xss >> filteredxss.txt; sleep 0.3'
 ```
+
 ```bash
 cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf sqli >> filteredsql.txt; sleep 0.3'
 ```
+
 ```bash
 cat domains.txt | xargs -I {} -P 1 sh -c 'waybackurls "{}" | gf lfi >> filteredlfi.txt; sleep 0.3'
 ```
 
 ---
-[gau](https://github.com/lc/gau) Apa sih? sebuah alat untuk mendapatkan seluruh urls. gau memiliki adik kembarnya tapi gau lebih proper, adik gau ialah [getallurls](https://www-kali-org.translate.goog/tools/getallurls/) mirip seperti gau tetapi beda.
 
-Tehnik penggunaan gau ada beragam kamu bisa membuat pipeline sendiri tetapi disini saya akan mengshare sedikit teknik.
+## [gau](https://github.com/lc/gau)
+
+[gau](https://github.com/lc/gau) Apa itu? Sebuah alat untuk mendapatkan seluruh URL. gau memiliki adik kembarnya, tetapi gau lebih proper. Adik gau ialah [[getallurls](https://www-kali-org.translate.goog/tools/getallurls/)](https://www-kali-org.translate.goog/tools/getallurls/), mirip seperti gau tetapi berbeda.
+
+Teknik penggunaan gau ada beragam. Kamu bisa membuat pipeline sendiri, tetapi di sini saya akan membagikan sedikit teknik.
 
 ```bash
 cat domains.txt | gau --subs --threads 10 | sort -u > all.txt
 ```
-teknik ini seperti [waybackurls](https://github.com/tomnomnom/waybackurls) ini akan mendapatkan seluruh urls. adapun teknik lain dari gau dan serupa
 
-1. Clean
+Teknik ini seperti [[waybackurls](https://github.com/tomnomnom/waybackurls)](https://github.com/tomnomnom/waybackurls). Ini akan mendapatkan seluruh URL. Ada pula teknik lain dari gau dan serupa.
 
-Teknik ini lebih clean karena memfilter hampir seluruh junk file atau blacklist pada beberapa file
+### 1. Clean
+
+Teknik ini lebih bersih karena memfilter hampir seluruh file sampah atau daftar hitam pada beberapa file.
+
 ```bash
 gau --blacklist png,jpg,jpeg,gif,svg,css,js,woff,woff2,ttf,eot,ico target.com > clean.txt
 ```
 
-2. full pipe
+### 2. Full Pipe
 
-Teknik ini menggabungkan blacklist dengan httpx
+Teknik ini menggabungkan daftar hitam dengan httpx.
+
 ```bash
 cat domains.txt | gau --subs --blacklist png,jpg,jpeg,gif,svg,css,js | sort -u | httpx -silent -o live.txt
 ```
 
-3. mencari parameter unik
+### 3. Mencari Parameter Unik
 
-Teknik ini menggabungkan [gau](https://github.com/lc/gau) dan [uro](https://github.com/s0md3v/uro). mengapa? penggunaan uro disini sangat bermanfaat untuk filter daripada grep dan mampu memfilter parameter untuk [IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html), [XSS](https://owasp.org/www-community/attacks/xss/), [SQLI](https://owasp.org/www-community/attacks/SQL_Injection) dan lain sebagainya
+Teknik ini menggabungkan [[gau](https://github.com/lc/gau)](https://github.com/lc/gau) dan [[uro](https://github.com/s0md3v/uro)](https://github.com/s0md3v/uro). Mengapa? Penggunaan uro di sini sangat bermanfaat untuk menyaring dibandingkan grep dan mampu memfilter parameter untuk [[IDOR](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html), [[XSS](https://owasp.org/www-community/attacks/xss/)](https://owasp.org/www-community/attacks/xss/), [[SQLI](https://owasp.org/www-community/attacks/SQL_Injection)](https://owasp.org/www-community/attacks/SQL_Injection), dan lain sebagainya.
+
 ```bash
 gau target.com | uro | grep "=" | sort -u > clean.txt
 ```
 
-untuk triknya sampai situ saja. kalian bisa mengeksplorasi sendiri atau menunggu update dari admin
+Untuk triknya sampai di situ saja. Kalian bisa mengeksplorasi sendiri atau menunggu pembaruan dari admin.
 
 ---
 
-[katana](https://github.com/projectdiscovery/katana) Apa sih? katana itu mirip dengan diatas sama sama untuk mendapatkan seluruh url nya.
+## [katana](https://github.com/projectdiscovery/katana)
 
-Jadi singkat saja bahwa katana ini hampir dapat melakukan tugas lebih baik daripada diatas. salah satu contoh fungsi katana dapat menggabungkan antara [GAU]() dan [WAYBACKURLS](). Tehniknya seperti ini:
+[katana](https://github.com/projectdiscovery/katana) Apa itu? Katana itu mirip dengan yang di atas, sama-sama untuk mendapatkan seluruh URL-nya.
+
+Jadi singkat saja bahwa katana ini hampir dapat melakukan tugas lebih baik daripada yang di atas. Salah satu contoh fungsi katana dapat menggabungkan antara [GAU]() dan [WAYBACKURLS](). Tekniknya seperti ini:
 
 ```bash
 cat gau.txt wayback.txt | sort -u | katana -list - -jc -silent > combined.txt
 ```
 
-dan ini sering digunakan untuk hasil yang lebih baik. untuk teknik yang saya share kali ini mirip dengan teknik diatas.
+Dan ini sering digunakan untuk hasil yang lebih baik. Untuk teknik yang saya bagikan kali ini mirip dengan teknik di atas.
 
-1. Mencari JS(JavaScript) dan Ekstrak file hidden
+### 1. Mencari JS (JavaScript) dan mengekstrak berkas tersembunyi
 
-berfungsi sebagai pencari hidden file
+Berfungsi sebagai pencari berkas tersembunyi.
 
 ```bash
 katana -u target.com -jc -kf js -silent | grep "\.js" | httpx -silent | xargs -I {} curl -s "{}" | grep -Ei "api_key|token|endpoint|url"
 ```
 
-atau bisa digabungkan dengan GF
+Atau bisa digabungkan dengan GF.
 
 ```bash
 katana -u target.com -jc -silent | gf xss > xsskatana.txt
 ```
+
 ```bash
 katana -u target.com -jc -silent | gf sqli > sqlikatana.txt
 ```
